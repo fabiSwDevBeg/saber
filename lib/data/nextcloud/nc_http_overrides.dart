@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:flutter_native_certs/flutter_native_certs.dart';
+import 'package:flutter/services.dart';
+
 import 'package:logging/logging.dart';
 import 'package:saber/data/prefs.dart';
 
@@ -13,12 +16,27 @@ class NcHttpOverrides extends HttpOverrides {
     temporarilyExemptHost = uri.host;
   }
 
+  static SecurityContext? _androidSecurityContext;
+
+  static Future<void> initialize() async {
+    if (!Platform.isAndroid) return;
+
+    try {
+      await FlutterNativeCerts.instance.initialize();
+      _androidSecurityContext =
+          FlutterNativeCerts.instance.securityContext;
+    } on PlatformException catch (e) {
+      log.warning('Unable to load Android native certificates: $e');
+    }
+  }
+
   static final log = Logger('NcHttpOverrides');
 
   @override
   HttpClient createHttpClient(SecurityContext? context) {
-    return super.createHttpClient(context)
-      ..badCertificateCallback = badCertificateCallback;
+    return super.createHttpClient(
+      context ?? _androidSecurityContext,
+    )..badCertificateCallback = badCertificateCallback;
   }
 
   // Called when encountering a self-signed certificate.
