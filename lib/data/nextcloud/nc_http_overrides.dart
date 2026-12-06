@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter_native_certs/flutter_native_certs.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_native_certs/flutter_native_certs.dart';
 import 'package:logging/logging.dart';
 import 'package:saber/data/prefs.dart';
 
